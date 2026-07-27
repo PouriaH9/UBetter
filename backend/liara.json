@@ -1,0 +1,15 @@
+{
+  "app": "ubetter-api",
+  "platform": "docker",
+  "port": 9000,
+  "build": {
+    "dockerfile": "Dockerfile",
+    "cache": true
+  },
+  "disks": [
+    {
+      "name": "uploads",
+      "mountTo": "/app/uploads"
+    }
+  ]
+}
