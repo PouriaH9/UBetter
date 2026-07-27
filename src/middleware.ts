@@ -3,6 +3,15 @@ import { defaultLocale, isLocale } from "@/i18n/config";
 
 export function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
+
+  if (
+    pathname.startsWith("/admin") ||
+    pathname.startsWith("/api/medusa") ||
+    pathname.startsWith("/api/revalidate")
+  ) {
+    return NextResponse.next();
+  }
+
   const segments = pathname.split("/").filter(Boolean);
   const first = segments[0];
 

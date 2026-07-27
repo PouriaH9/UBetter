@@ -8,6 +8,7 @@
   },
   "envs": {
     "NODE_OPTIONS": "--max-old-space-size=1024",
-    "NEXT_PUBLIC_MEDUSA_URL": "https://api.ubetterenergy.com"
+    "NEXT_PUBLIC_MEDUSA_URL": "https://ubetter-api.liara.run",
+    "MEDUSA_BACKEND_URL": "https://ubetter-api.liara.run"
   }
 }
