@@ -1,0 +1,54 @@
+name: Deploy to Liara
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+jobs:
+  deploy-storefront:
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main'
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Deploy storefront (ubetter)
+        env:
+          LIARA_API_TOKEN: ${{ secrets.LIARA_API_TOKEN }}
+        run: |
+          if [ -z "$LIARA_API_TOKEN" ]; then
+            echo "LIARA_API_TOKEN not configured — skip storefront deploy"
+            exit 0
+          fi
+          npx --yes @liara/cli@latest deploy --api-token "$LIARA_API_TOKEN" --app ubetter --port 3000 --platform docker
+
+  deploy-backend:
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main'
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Deploy Medusa backend (ubetter-api)
+        env:
+          LIARA_API_TOKEN: ${{ secrets.LIARA_API_TOKEN }}
+          ADMIN_PASSWORD: ${{ secrets.ADMIN_PASSWORD }}
+        run: |
+          if [ -z "$LIARA_API_TOKEN" ]; then
+            echo "LIARA_API_TOKEN not configured — skip backend deploy"
+            exit 0
+          fi
+          if [ -n "$ADMIN_PASSWORD" ]; then
+            cd backend
+            npx --yes @liara/cli@latest env set ADMIN_PASSWORD="$ADMIN_PASSWORD" --api-token "$LIARA_API_TOKEN" --app ubetter-api || true
+          fi
+          cd backend
+          npx --yes @liara/cli@latest deploy --api-token "$LIARA_API_TOKEN" --app ubetter-api --port 9000 --platform docker

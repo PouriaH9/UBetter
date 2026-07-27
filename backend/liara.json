@@ -11,5 +11,17 @@
       "name": "uploads",
       "mountTo": "/app/uploads"
     }
-  ]
+  ],
+  "envs": {
+    "WORKER_MODE": "shared",
+    "STORE_CORS": "https://ubetterenergy.ir,https://www.ubetterenergy.ir,https://ubetter.liara.run",
+    "ADMIN_CORS": "https://ubetter-api.liara.run,https://ubetterenergy.ir",
+    "AUTH_CORS": "https://ubetterenergy.ir,https://www.ubetterenergy.ir,https://ubetter-api.liara.run,https://ubetter.liara.run",
+    "STOREFRONT_URL": "https://ubetterenergy.ir",
+    "MEDUSA_BACKEND_URL": "https://ubetter-api.liara.run",
+    "ZARINPAL_SANDBOX": "true",
+    "ADMIN_EMAIL": "admin@ubetterenergy.com",
+    "CREATE_ADMIN": "true",
+    "RUN_SEED": "true"
+  }
 }
