@@ -13,7 +13,16 @@ rsync -az --delete \
   --exclude 'backend/node_modules' --exclude 'backend/.medusa' \
   --exclude '.vercel' --exclude '.DS_Store' --exclude 'tsconfig.tsbuildinfo' \
   --exclude 'docs' --exclude '.env.local' --exclude 'deploy/.env.vps' \
+  --exclude '.env' \
   ./ "$VPS:$REMOTE/"
+
+if [ -f "$(dirname "$0")/.env.vps" ]; then
+  echo "==> Syncing env file"
+  scp -q "$(dirname "$0")/.env.vps" "$VPS:$REMOTE/.env"
+fi
+
+echo "==> Rebuilding: $SERVICES"
+ssh "$VPS" "cd $REMOTE && docker compose --env-file .env -f docker-compose.vps.yml build $SERVICES && docker compose --env-file .env -f docker-compose.vps.yml up -d $SERVICES && docker image prune -f >/dev/null"
 
 case "$TARGET" in
   frontend) SERVICES="frontend" ;;
@@ -23,7 +32,7 @@ case "$TARGET" in
 esac
 
 echo "==> Rebuilding: $SERVICES"
-ssh "$VPS" "cd $REMOTE && docker compose -f docker-compose.vps.yml build $SERVICES && docker compose -f docker-compose.vps.yml up -d $SERVICES && docker image prune -f >/dev/null"
+ssh "$VPS" "cd $REMOTE && docker compose --env-file .env -f docker-compose.vps.yml build $SERVICES && docker compose --env-file .env -f docker-compose.vps.yml up -d $SERVICES && docker image prune -f >/dev/null"
 
 echo "==> Health"
 ssh "$VPS" 'curl -s -o /dev/null -w "backend  /health -> %{http_code}\n" --max-time 20 http://127.0.0.1:9000/health; curl -s -o /dev/null -w "frontend /       -> %{http_code}\n" --max-time 20 http://127.0.0.1:3000/'
