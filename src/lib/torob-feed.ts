@@ -1,7 +1,8 @@
 import { PRODUCT_TRANSLATIONS } from "@/data/product-translations"
 import { PRODUCT_IMAGES, DETAIL_IMAGES } from "@/assets/productImages"
 import { medusa, MEDUSA_ENABLED } from "@/lib/medusa"
-import FALLBACK_PRICES_IRR from "../../backend/data/product-prices.json"
+
+const FALLBACK_PRICES_IRR: Record<string, number> = {}
 
 /**
  * Torob extractor-API product shape.
@@ -84,7 +85,7 @@ function absoluteUrl(baseUrl: string, path: string): string {
  */
 export async function buildTorobProducts(baseUrl: string): Promise<TorobProduct[]> {
   const commerce = await fetchMedusaCommerce()
-  const fallbackPrices = FALLBACK_PRICES_IRR as Record<string, number>
+    const fallbackPrices = FALLBACK_PRICES_IRR
 
   const products: TorobProduct[] = []
 
