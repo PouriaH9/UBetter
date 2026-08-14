@@ -235,7 +235,8 @@ export default async function seedUbetterProducts({ container }: ExecArgs) {
   )
 
   const productsInput = catalog.map((item) => {
-    const priceIrr = (prices[String(item.productNum)] || 100000000) * 10
+    const listed = prices[String(item.productNum)]
+    const priceIrr = (typeof listed === "number" ? listed : 0) * 10
     const categoryId = categoryMap[item.categoryId]
 
     return {
@@ -248,7 +249,7 @@ export default async function seedUbetterProducts({ container }: ExecArgs) {
       images: [{ url: imageUrl(item.imageFile) }],
       metadata: {
         legacy_product_num: item.productNum,
-        purchase_mode: "online",
+        purchase_mode: priceIrr > 0 ? "online" : "quote",
         subcategory_en: item.subcategory,
         features_en: JSON.stringify(item.features),
         applications_en: JSON.stringify(item.applications),

@@ -1,0 +1,101 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: medusa
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: medusa
+    # Medusa's module migrations open a connection pool per module, so a low
+    # max_connections deadlocks `db:migrate` partway through.
+    command:
+      - postgres
+      - -c
+      - shared_buffers=192MB
+      - -c
+      - max_connections=300
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U medusa"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks:
+      - ubetter
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: redis-server --appendonly yes --maxmemory 128mb --maxmemory-policy allkeys-lru
+    volumes:
+      - redis-data:/data
+    networks:
+      - ubetter
+
+  # Single Medusa container in shared mode: server + worker in one process.
+  # Splitting them would roughly double memory on this 2GB host.
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile.vps
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_started
+    environment:
+      NODE_ENV: production
+      WORKER_MODE: shared
+      PORT: 9000
+      DATABASE_URL: postgres://medusa:${POSTGRES_PASSWORD}@postgres:5432/medusa
+      REDIS_URL: redis://redis:6379
+      JWT_SECRET: ${JWT_SECRET}
+      COOKIE_SECRET: ${COOKIE_SECRET}
+      STORE_CORS: ${STORE_CORS}
+      ADMIN_CORS: ${ADMIN_CORS}
+      AUTH_CORS: ${AUTH_CORS}
+      ZARINPAL_MERCHANT_ID: ${ZARINPAL_MERCHANT_ID}
+      ZARINPAL_SANDBOX: ${ZARINPAL_SANDBOX}
+      ZARINPAL_CURRENCY: ${ZARINPAL_CURRENCY}
+      ZARINPAL_CALLBACK_URL: ${ZARINPAL_CALLBACK_URL}
+      STOREFRONT_URL: ${STOREFRONT_URL}
+      MEDUSA_BACKEND_URL: ${MEDUSA_BACKEND_URL}
+      REVALIDATE_SECRET: ${REVALIDATE_SECRET}
+    volumes:
+      - medusa-uploads:/app/uploads
+      - medusa-static:/app/static
+    ports:
+      - "127.0.0.1:9000:9000"
+    networks:
+      - ubetter
+
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        NEXT_PUBLIC_MEDUSA_URL: ${NEXT_PUBLIC_MEDUSA_URL}
+        NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY: ${NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY}
+        REVALIDATE_SECRET: ${REVALIDATE_SECRET}
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      NEXT_PUBLIC_MEDUSA_URL: ${NEXT_PUBLIC_MEDUSA_URL}
+      NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY: ${NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY}
+      REVALIDATE_SECRET: ${REVALIDATE_SECRET}
+    ports:
+      - "127.0.0.1:3000:3000"
+    networks:
+      - ubetter
+
+volumes:
+  postgres-data:
+  redis-data:
+  medusa-uploads:
+  medusa-static:
+
+networks:
+  ubetter:
+    driver: bridge

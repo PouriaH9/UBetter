@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useCallback, useRef, type ReactNode, type CSSProperties } from "react";
+import { useRouter } from "next/navigation";
 import { createPortal } from "react-dom";
 import Image from "next/image";
 import Link from "next/link";
@@ -189,7 +190,17 @@ function ProductCard({ productNum, product, locale, onOpenSpecs, onAddToCart, co
   const { isDark } = useTheme();
   const C = isDark ? DARK_C : LIGHT_C;
   const dir = localeDir(locale);
-  const img = PRODUCT_IMAGES[productNum] ?? null;
+  const router = useRouter();
+  const { openCart } = useCart();
+  const img = commerce?.imageUrl || PRODUCT_IMAGES[productNum] || null;
+  const remoteImg = Boolean(commerce?.imageUrl);
+  const display = {
+    name: commerce?.name ?? product.name,
+    category: commerce?.category ?? product.category,
+    description: commerce?.description ?? product.description,
+    features: commerce?.features?.length ? commerce.features : product.features,
+    applications: commerce?.applications?.length ? commerce.applications : product.applications,
+  };
 
   return (
     <Reveal className="h-full">
@@ -212,9 +223,14 @@ function ProductCard({ productNum, product, locale, onOpenSpecs, onAddToCart, co
           style={{ height: "200px", background: "#ffffff", position: "relative", borderBottom: `1px solid rgba(0,0,0,0.06)` }}
         >
           {img ? (
-            <div className="relative h-full" style={{ width: "160px" }}>
-              <Image src={img} alt={tx(product.name, locale)} fill sizes="160px" className="object-contain" />
-            </div>
+            remoteImg ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={img} alt={tx(display.name, locale)} className="h-full w-full object-contain p-4" />
+            ) : (
+              <div className="relative h-full" style={{ width: "160px" }}>
+                <Image src={img} alt={tx(display.name, locale)} fill sizes="160px" className="object-contain" />
+              </div>
+            )
           ) : (
             <div className="flex flex-col items-center gap-2 opacity-25">
               <svg width="36" height="36" viewBox="0 0 36 36" fill="none">
@@ -233,26 +249,30 @@ function ProductCard({ productNum, product, locale, onOpenSpecs, onAddToCart, co
         <div className="flex flex-col flex-1 p-5" dir={dir}>
           <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[9px] font-bold tracking-[0.14em] mb-3 self-start ${locale === "en" ? "uppercase" : ""}`}
             style={{ background: C.accentBg, border: `1px solid ${C.accentBorder}`, color: C.accent }}>
-            {tx(product.category, locale)}
+            {tx(display.category, locale)}
           </span>
 
           <Link href={localePath(locale, `/products/${productNum}`)} className="block group/title">
             <h3 className="font-bold mb-3 leading-snug transition-opacity duration-200 group-hover/title:opacity-85"
               style={{ color: C.text1, fontFamily: YK, fontSize: "15px", lineHeight: 1.4, minHeight: "42px", display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden" }}>
-              {tx(product.name, locale)}
+              {tx(display.name, locale)}
             </h3>
           </Link>
 
-          {commerce?.priceLabel && (
+          {commerce?.priceLabel ? (
             <p className="mb-2 font-bold text-[13px]" style={{ color: C.accent, fontFamily: YK }}>
               {commerce.priceLabel}
             </p>
-          )}
+          ) : commerce?.callForOrder ? (
+            <p className="mb-2 font-bold text-[12.5px]" style={{ color: C.accent, fontFamily: YK }}>
+              {ui3(locale, "برای ثبت سفارش تماس بگیرید", "Call to place an order", "致电订购")}
+            </p>
+          ) : null}
 
           <div className="mb-3 h-px" style={{ background: C.divider }} />
 
           <div className="space-y-2 mb-4 flex-1">
-            {product.features.slice(0, 4).map((feat, i) => (
+            {display.features.slice(0, 4).map((feat, i) => (
               <div key={i} className="flex items-start gap-2">
                 <div className="w-[5px] h-[5px] rounded-full mt-[6px] shrink-0" style={{ background: C.accent }} />
                 <span style={{ color: C.text2, fontSize: "12px", lineHeight: 1.55 }}>{tx(feat, locale)}</span>
@@ -261,7 +281,7 @@ function ProductCard({ productNum, product, locale, onOpenSpecs, onAddToCart, co
           </div>
 
           <div className="flex flex-wrap gap-1.5 mb-4">
-            {product.applications.slice(0, 3).map((app, i) => (
+            {display.applications.slice(0, 3).map((app, i) => (
               <div key={i} className="tag-shimmer-border" style={{ color: isDark ? "rgba(255,255,255,0.35)" : "rgba(0,0,0,0.25)" }}>
                 <span className="tag-shimmer-inner px-2 py-0.5 text-[10px] block"
                   style={{ background: C.tagBg, color: C.tagText }}>
@@ -292,7 +312,33 @@ function ProductCard({ productNum, product, locale, onOpenSpecs, onAddToCart, co
                 {ui3(locale, "مشخصات", "Specs", "规格")}
               </button>
             </div>
-            <AddToCartButton onAdd={onAddToCart} isInCart={false} locale={locale} C={C} isDark={isDark} />
+            {commerce?.callForOrder ? (
+              <button
+                type="button"
+                onClick={() => {
+                  onAddToCart();
+                  router.push(localePath(locale, "/checkout"));
+                }}
+                className="w-full py-2 rounded-xl text-[11px] font-semibold transition-all duration-200 flex items-center justify-center gap-1.5"
+                style={{ border: `1px solid ${C.accentBorder}`, color: C.accent, background: C.accentBg, fontFamily: YK }}
+              >
+                <svg width="11" height="11" viewBox="0 0 12 12" fill="none">
+                  <path d="M2.2 1.6h2l1 2.4-1.2 1a7.4 7.4 0 003 3l1-1.2 2.4 1v2a1 1 0 01-1.1 1A9.4 9.4 0 011.2 2.7a1 1 0 011-1.1z" stroke="currentColor" strokeWidth="1.1" strokeLinejoin="round" />
+                </svg>
+                {ui3(locale, "تماس برای ثبت سفارش", "Call to order", "致电订购")}
+              </button>
+            ) : (
+              <AddToCartButton
+                onAdd={() => {
+                  onAddToCart();
+                  openCart();
+                }}
+                isInCart={false}
+                locale={locale}
+                C={C}
+                isDark={isDark}
+              />
+            )}
           </div>
         </div>
       </motion.div>
@@ -523,11 +569,13 @@ function CategorySideNav({
 
 // ─── Category Section ─────────────────────────────────────────────────────────
 
-function CategorySection({ cat, catIndex, startIndex, locale, onOpenSpecs, commerceMap }: {
+function CategorySection({ cat, catIndex, startIndex, locale, onOpenSpecs, commerceMap, productNums }: {
   cat: typeof CATEGORIES[0]; catIndex: number; startIndex: number; locale: Locale; onOpenSpecs: (num: number) => void;
   commerceMap: Record<number, ProductCommerceInfo>;
+  /** Explicit catalog numbers (dynamic sections); falls back to startIndex+i+1. */
+  productNums?: number[];
 }) {
-  const { addItem, openCart } = useCart();
+  const { addItem } = useCart();
   const { isDark } = useTheme();
   const C = isDark ? DARK_C : LIGHT_C;
   const dir = localeDir(locale);
@@ -559,7 +607,9 @@ function CategorySection({ cat, catIndex, startIndex, locale, onOpenSpecs, comme
         <div className="max-w-[1280px] mx-auto px-6 sm:px-10 py-6 lg:py-8">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
             {cat.products.map((product, pi) => {
-              const productNum = startIndex + pi + 1;
+              const productNum = productNums?.[pi] ?? startIndex + pi + 1;
+              const commerceReady = Object.keys(commerceMap).length > 0;
+              if (commerceReady && !commerceMap[productNum]) return null;
               return (
                 <ProductCard
                   key={pi}
@@ -577,7 +627,6 @@ function CategorySection({ cat, catIndex, startIndex, locale, onOpenSpecs, comme
                       variantId: info?.variantId,
                       unitPriceIrr: info?.priceIrr,
                     });
-                    openCart();
                   }}
                 />
               );
@@ -693,7 +742,7 @@ function PageHeader({
 export default function ProductsPageClient({ locale }: { locale: Locale }) {
   const { isDark } = useTheme();
   const C = isDark ? DARK_C : LIGHT_C;
-  const { map: commerceMap } = useProductCommerceMap(locale);
+  const { map: commerceMap, dynamicProducts } = useProductCommerceMap(locale);
   const [activeTab, setActiveTab] = useState(CATEGORIES[0].id);
   const [specModal, setSpecModal] = useState<number | null>(null);
   const [showScrollTop, setShowScrollTop] = useState(false);
@@ -777,6 +826,34 @@ export default function ProductsPageClient({ locale }: { locale: Locale }) {
       />
 
       <main>
+        {dynamicProducts.length > 0 && (
+          <CategorySection
+            cat={{
+              id: "new-products",
+              pill: { fa: "جدید", en: "New" },
+              title: { fa: "محصولات جدید", en: "New Products" },
+              description: {
+                fa: "جدیدترین محصولات اضافه‌شده به کاتالوگ یوبتر",
+                en: "The latest products added to the UBetter catalog",
+              },
+              featuredCount: 0,
+              products: dynamicProducts.map((p) => ({
+                name: p.name,
+                category: p.category,
+                description: p.description,
+                features: p.features,
+                applications: p.applications,
+              })),
+            } as (typeof CATEGORIES)[0]}
+            catIndex={0}
+            startIndex={0}
+            productNums={dynamicProducts.map((p) => p.productNum)}
+            locale={locale}
+            commerceMap={commerceMap}
+            onOpenSpecs={(num) => setSpecModal(num)}
+          />
+        )}
+
         <ScrollSheetOverHero>
           <CategorySection
             cat={CATEGORIES[0]}

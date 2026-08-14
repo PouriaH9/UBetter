@@ -385,7 +385,7 @@ export function GlobePresenceSection({ locale }: { locale: Locale }) {
 
   const isPinned = journey?.isPinned ?? false;
   const homeJourney = journey != null;
-  const presencePhase: GlobePresencePhase = journey?.presencePhase ?? "china";
+  const presencePhase: GlobePresencePhase = journey?.presencePhase ?? "germany";
   const polygons = journey?.polygons ?? null;
 
   useLayoutEffect(() => {

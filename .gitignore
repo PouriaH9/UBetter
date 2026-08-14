@@ -8,5 +8,9 @@ node_modules/
 .env.production.local
 .DS_Store
 backend/.env
+backend/.env.liara
 backend/uploads/
 backend/.medusa/
+deploy/.env.vps
+backend/private/
+tsconfig.tsbuildinfo

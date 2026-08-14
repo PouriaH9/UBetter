@@ -16,7 +16,7 @@ import {
 } from "@/lib/medusa";
 import { getRegionId } from "@/lib/products";
 
-export type LocalizedLabel = { fa: string; en: string; zh?: string };
+export type LocalizedLabel = { fa: string; en: string; zh?: string; de?: string };
 
 export interface CartItem {
   productNum: number;
@@ -50,14 +50,19 @@ function cartReducer(state: CartState, action: CartAction): CartState {
   switch (action.type) {
     case "SET_LOADING":
       return { ...state, loading: action.loading };
-    case "SET_CART":
+    case "SET_CART": {
+      const medusaNums = new Set(action.items.map((i) => i.productNum));
+      const localOnly = state.items.filter(
+        (i) => !i.lineItemId && !medusaNums.has(i.productNum)
+      );
       return {
         ...state,
         cartId: action.cartId,
-        items: action.items,
+        items: [...action.items, ...localOnly],
         totalIrr: action.totalIrr,
         loading: false,
       };
+    }
     case "ADD_LOCAL": {
       const exists = state.items.find((i) => i.productNum === action.item.productNum);
       return {
@@ -118,23 +123,31 @@ function mapMedusaCart(cart: {
     quantity: number;
     unit_price?: number;
     variant_id?: string;
-    variant?: { metadata?: Record<string, unknown> };
-    product?: { metadata?: Record<string, unknown> };
+    variant?: { metadata?: Record<string, unknown>; sku?: string };
+    product?: { metadata?: Record<string, unknown>; handle?: string; title?: string };
     title?: string;
   }>;
   total?: number;
 }): { items: CartItem[]; totalIrr: number } {
   const items: CartItem[] = (cart.items || []).map((line) => {
-    const productNum = Number(
+    const fromMeta = Number(
       line.product?.metadata?.legacy_product_num ??
-        line.variant?.metadata?.legacy_product_num ??
-        0
+        line.variant?.metadata?.legacy_product_num
     );
+    const handleMatch = line.product?.handle?.match(/(?:ubetter-product-|ess-)(\d+)/i);
+    const fromHandle = handleMatch ? Number(handleMatch[1]) : NaN;
+    const productNum =
+      Number.isFinite(fromMeta) && fromMeta >= 1
+        ? fromMeta
+        : Number.isFinite(fromHandle) && fromHandle >= 1
+          ? fromHandle
+          : 0;
+    const title = line.title || line.product?.title || "";
     return {
       productNum,
       lineItemId: line.id,
       variantId: line.variant_id,
-      name: { fa: line.title || "", en: line.title || "" },
+      name: { fa: title, en: title },
       category: { fa: "", en: "" },
       qty: line.quantity,
       unitPriceIrr: line.unit_price,
@@ -155,7 +168,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
 
   const syncFromMedusa = useCallback(async (cartId: string) => {
     const { cart } = await medusa.store.cart.retrieve(cartId, {
-      fields: "+items.variant,+items.product",
+      fields: "+items.variant,+items.product,+items.product.metadata,+items.product.handle",
     });
     if (!cart) return;
     const mapped = mapMedusaCart(cart);
@@ -217,7 +230,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
 
   const addItem = useCallback(
     async (item: Omit<CartItem, "qty">) => {
-      if (!MEDUSA_ENABLED || !item.variantId) {
+      if (!MEDUSA_ENABLED || !item.variantId || !item.unitPriceIrr || item.unitPriceIrr <= 0) {
         dispatch({ type: "ADD_LOCAL", item });
         return;
       }

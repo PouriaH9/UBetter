@@ -131,7 +131,7 @@ export const translations: Record<Locale, Translation> = {
     upsCalculator: upsCalculatorEn,
     globe: {
       ariaLabel:
-        "Decorative globe map with Iran emphasized; scroll the page normally to explore the site.",
+        "Decorative globe map highlighting Germany, China, and Iran; scroll the page normally to explore the site.",
     },
   },
   fa: {
@@ -218,7 +218,7 @@ export const translations: Record<Locale, Translation> = {
     upsCalculator: upsCalculatorFa,
     globe: {
       ariaLabel:
-        "نقشهٔ تزئینی کره‌ای با ایران برجسته؛ برای پیمایش سایت به‌طور معمول اسکرول کنید.",
+        "نقشهٔ تزئینی کره‌ای با آلمان، چین و ایران برجسته؛ برای پیمایش سایت به‌طور معمول اسکرول کنید.",
     },
   },
   zh: {
@@ -306,7 +306,7 @@ export const translations: Record<Locale, Translation> = {
     upsCalculator: upsCalculatorZh,
     globe: {
       ariaLabel:
-        "装饰性地球示意图，突出伊朗；请正常滚动页面浏览网站。",
+        "装饰性地球示意图，突出德国、中国和伊朗；请正常滚动页面浏览网站。",
     },
   },
   de: {
@@ -394,7 +394,7 @@ export const translations: Record<Locale, Translation> = {
     upsCalculator: upsCalculatorDe,
     globe: {
       ariaLabel:
-        "Dekorative Globuskarte mit Iran im Fokus; scrollen Sie normal, um die Website zu erkunden.",
+        "Dekorative Globuskarte mit Deutschland, China und Iran im Fokus; scrollen Sie normal, um die Website zu erkunden.",
     },
   },
 };

@@ -1,0 +1,7 @@
+node_modules/
+.git/
+.github/
+integration-tests/
+*.md
+.env*
+.env.liara

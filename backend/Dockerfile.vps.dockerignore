@@ -1,0 +1,11 @@
+.git
+.github
+.yarn
+node_modules
+.medusa
+integration-tests
+*.md
+.env*
+liara.json
+liara_postdeploy.sh
+.liaraignore

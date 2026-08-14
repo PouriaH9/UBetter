@@ -24,9 +24,9 @@ export default function CheckoutCancelClient({ locale }: { locale: Locale }) {
         <p className="mb-8" style={{ fontFamily: YK, color: C.text3 }}>
           {ui3(
             locale,
-            "می‌توانید دوباره تلاش کنید یا درخواست قیمت ثبت کنید.",
-            "You can try again or submit a quote request.",
-            "您可以重试或提交询价。"
+            "می‌توانید دوباره تلاش کنید یا درخواست تماس ثبت کنید تا با شما تماس بگیریم.",
+            "You can try again or request a call and we will get back to you.",
+            "您可以重试，或提交回电请求，我们会尽快联系您。"
           )}
         </p>
         <div className="flex gap-3 justify-center">
@@ -38,11 +38,11 @@ export default function CheckoutCancelClient({ locale }: { locale: Locale }) {
             {ui3(locale, "تلاش مجدد", "Try again", "重试")}
           </Link>
           <Link
-            href={localePath(locale, "/enquiry")}
+            href={localePath(locale, "/contact")}
             className="px-6 py-3 rounded-2xl font-bold border"
             style={{ borderColor: C.cardBorder, fontFamily: YK }}
           >
-            {ui3(locale, "درخواست قیمت", "Request quote", "询价")}
+            {ui3(locale, "تماس با ما", "Contact us", "联系我们")}
           </Link>
         </div>
       </main>

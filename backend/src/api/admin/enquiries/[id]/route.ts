@@ -1,37 +1,25 @@
-import { existsSync, readFileSync, unlinkSync, writeFileSync } from "fs"
-import { join } from "path"
 import type { MedusaRequest, MedusaResponse } from "@medusajs/framework/http"
+import {
+  ENQUIRY_STATUSES,
+  isValidEnquiryId,
+  readEnquiry,
+  removeEnquiry,
+  writeEnquiry,
+  type EnquiryStatus,
+} from "../../../../utils/enquiries"
 
-const ENQUIRY_STATUSES = new Set(["new", "in_progress", "done"])
-
-type EnquiryRecord = Record<string, unknown> & {
-  id: string
-  status?: string
-  internal_note?: string
-  updated_at?: string
-}
-
-function enquiryPath(id: string) {
-  return join(process.cwd(), "uploads", "enquiries", `${id}.json`)
-}
-
-function readEnquiry(id: string): EnquiryRecord | null {
-  const filePath = enquiryPath(id)
-  if (!existsSync(filePath)) return null
-
-  try {
-    const data = JSON.parse(readFileSync(filePath, "utf8")) as EnquiryRecord
-    if (!data.status) data.status = "new"
-    return data
-  } catch {
-    return null
-  }
+type UpdateBody = {
+  status?: EnquiryStatus
+  admin_note?: string
 }
 
 export async function GET(req: MedusaRequest, res: MedusaResponse) {
-  const id = req.params.id as string
-  const enquiry = readEnquiry(id)
+  const id = req.params.id
+  if (!isValidEnquiryId(id)) {
+    return res.status(400).json({ message: "Invalid enquiry id" })
+  }
 
+  const enquiry = readEnquiry(id)
   if (!enquiry) {
     return res.status(404).json({ message: "Enquiry not found" })
   }
@@ -40,37 +28,47 @@ export async function GET(req: MedusaRequest, res: MedusaResponse) {
 }
 
 export async function PATCH(req: MedusaRequest, res: MedusaResponse) {
-  const id = req.params.id as string
-  const body = (req.body ?? {}) as { status?: string; internal_note?: string }
-  const current = readEnquiry(id)
+  const id = req.params.id
+  if (!isValidEnquiryId(id)) {
+    return res.status(400).json({ message: "Invalid enquiry id" })
+  }
 
-  if (!current) {
+  const enquiry = readEnquiry(id)
+  if (!enquiry) {
     return res.status(404).json({ message: "Enquiry not found" })
   }
 
-  if (body.status && !ENQUIRY_STATUSES.has(body.status)) {
-    return res.status(400).json({ message: "Invalid status" })
+  const body = (req.body ?? {}) as UpdateBody
+
+  if (body.status !== undefined) {
+    if (!ENQUIRY_STATUSES.includes(body.status)) {
+      return res.status(400).json({
+        message: `Invalid status. Allowed: ${ENQUIRY_STATUSES.join(", ")}`,
+      })
+    }
+    enquiry.status = body.status
   }
 
-  const enquiry = {
-    ...current,
-    ...(body.status ? { status: body.status } : {}),
-    ...(body.internal_note !== undefined ? { internal_note: body.internal_note } : {}),
-    updated_at: new Date().toISOString(),
+  if (body.admin_note !== undefined) {
+    enquiry.admin_note = String(body.admin_note)
   }
 
-  writeFileSync(enquiryPath(id), JSON.stringify(enquiry, null, 2))
+  enquiry.updated_at = new Date().toISOString()
+  writeEnquiry(enquiry)
+
   return res.json({ enquiry })
 }
 
 export async function DELETE(req: MedusaRequest, res: MedusaResponse) {
-  const id = req.params.id as string
-  const filePath = enquiryPath(id)
+  const id = req.params.id
+  if (!isValidEnquiryId(id)) {
+    return res.status(400).json({ message: "Invalid enquiry id" })
+  }
 
-  if (!existsSync(filePath)) {
+  if (!readEnquiry(id)) {
     return res.status(404).json({ message: "Enquiry not found" })
   }
 
-  unlinkSync(filePath)
-  return res.status(204).send()
+  removeEnquiry(id)
+  return res.json({ id, deleted: true })
 }

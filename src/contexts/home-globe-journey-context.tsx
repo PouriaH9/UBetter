@@ -11,7 +11,11 @@ import {
 } from "react";
 
 import { GEOJSON_URL } from "@/components/globe/constants";
-import type { CountryFeature, GlobePresencePhase } from "@/components/globe/globe-types";
+import {
+  nextGlobePresencePhase,
+  type CountryFeature,
+  type GlobePresencePhase,
+} from "@/components/globe/globe-types";
 
 /** Section top at or below this (px from viewport top) = pin sticky globe. */
 export const GLOBE_JOURNEY_ENTER_OFFSET_PX = 100;
@@ -43,7 +47,7 @@ function normalizeFeatures(raw: CountryFeature[]): CountryFeature[] {
 export function HomeGlobeJourneyProvider({ children }: { children: ReactNode }) {
   const [isPinned, setIsPinned] = useState(false);
   const [polygons, setPolygons] = useState<CountryFeature[] | null>(null);
-  const [presencePhase, setPresencePhase] = useState<GlobePresencePhase>("china");
+  const [presencePhase, setPresencePhase] = useState<GlobePresencePhase>("germany");
 
   const pin = useCallback(() => setIsPinned(true), []);
   const unpin = useCallback(() => setIsPinned(false), []);
@@ -54,7 +58,7 @@ export function HomeGlobeJourneyProvider({ children }: { children: ReactNode }) 
       typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const intervalMs = reduce ? 14000 : 7000;
     const id = window.setInterval(() => {
-      setPresencePhase((p) => (p === "china" ? "iran" : "china"));
+      setPresencePhase((p) => nextGlobePresencePhase(p));
     }, intervalMs);
     return () => window.clearInterval(id);
   }, []);

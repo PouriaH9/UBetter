@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<title>UBetter Energy — Market Readiness Roadmap</title>
+<style>
+  @page { size: A4; margin: 14mm 12mm; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: "Segoe UI", "Tahoma", "Helvetica Neue", Arial, sans-serif;
+    background: #0a0e12;
+    color: #e8eee9;
+    line-height: 1.65;
+    font-size: 9.3pt;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .sheet {
+    background:
+      radial-gradient(1100px 480px at 0% -5%, rgba(201,169,98,0.10), transparent 55%),
+      radial-gradient(900px 420px at 100% 0%, rgba(80,160,255,0.07), transparent 50%),
+      linear-gradient(180deg, #0c1218 0%, #0a0e12 45%, #0b1016 100%);
+    padding: 0 2px 8px;
+  }
+  .mono { font-family: "SF Mono", Menlo, Consolas, monospace; letter-spacing: 0.02em; }
+  .gold { color: #c9a962; }
+  .cyan { color: #6ec8ff; }
+  .lime { color: #9dff4a; }
+  .dim { color: #6b7c74; }
+  .doc-top {
+    display: grid;
+    grid-template-columns: 1.45fr 1fr;
+    gap: 14px;
+    border: 1px solid rgba(110,200,255,0.35);
+    background: linear-gradient(135deg, rgba(14,24,36,0.98), rgba(12,16,22,0.98));
+    padding: 16px 18px;
+    margin-bottom: 14px;
+    position: relative;
+  }
+  .doc-top::before {
+    content: "";
+    position: absolute; inset: 0;
+    border: 1px solid rgba(201,169,98,0.14);
+    margin: 3px; pointer-events: none;
+  }
+  .brand-mark {
+    font-size: 8pt; letter-spacing: 0.28em; text-transform: uppercase;
+    color: #6ec8ff; margin: 0 0 6px;
+  }
+  h1 {
+    font-size: 16.5pt; line-height: 1.25; margin: 0 0 6px;
+    font-weight: 700; color: #f4f7f5;
+  }
+  .tagline { margin: 0; color: #a8b8b0; font-size: 9pt; }
+  .meta-box {
+    border-right: 1px solid rgba(110,200,255,0.25);
+    padding-right: 12px; font-size: 8.2pt;
+  }
+  .meta-row {
+    display: flex; justify-content: space-between; gap: 8px;
+    padding: 3px 0; border-bottom: 1px solid rgba(255,255,255,0.05);
+  }
+  .meta-row span:last-child { color: #dce8e1; font-weight: 600; }
+  .hero-metrics {
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    gap: 8px; margin: 0 0 14px;
+  }
+  .metric {
+    border: 1px solid rgba(110,200,255,0.22);
+    background: linear-gradient(180deg, rgba(18,28,40,0.95), rgba(12,16,20,0.95));
+    padding: 11px 9px; text-align: center;
+  }
+  .metric .v {
+    display: block; font-size: 15pt; font-weight: 800;
+    color: #6ec8ff; line-height: 1.1;
+  }
+  .metric .l {
+    display: block; margin-top: 4px; font-size: 7.4pt;
+    color: #8a9a94; letter-spacing: 0.08em; text-transform: uppercase;
+  }
+  h2 {
+    font-size: 10.4pt; margin: 15px 0 8px; padding: 6px 10px;
+    background: linear-gradient(90deg, rgba(110,200,255,0.14), transparent 72%);
+    border-right: 3px solid #6ec8ff; color: #dcebff;
+    letter-spacing: 0.03em; page-break-after: avoid;
+  }
+  h3 {
+    font-size: 9.5pt; margin: 11px 0 6px; color: #c9a962;
+    page-break-after: avoid;
+  }
+  p { margin: 0 0 8px; color: #c9d4ce; }
+  ul { margin: 4px 0 10px; padding-right: 16px; }
+  li { margin-bottom: 3px; color: #c5d0ca; }
+  table {
+    width: 100%; border-collapse: collapse;
+    margin: 6px 0 12px; font-size: 8.2pt;
+  }
+  thead { display: table-header-group; }
+  tr { page-break-inside: avoid; }
+  th, td {
+    border: 1px solid rgba(138,154,148,0.25);
+    padding: 6px 7px; vertical-align: top; text-align: right;
+  }
+  th {
+    background: rgba(110,200,255,0.12);
+    color: #cfe8ff; font-weight: 700; letter-spacing: 0.02em;
+  }
+  td { background: rgba(255,255,255,0.015); color: #d2ddd7; }
+  tr:nth-child(even) td { background: rgba(110,200,255,0.03); }
+  .hrs {
+    font-family: "SF Mono", Menlo, Consolas, monospace;
+    color: #6ec8ff; font-weight: 700;
+    white-space: nowrap; text-align: center !important;
+  }
+  .prio {
+    font-family: "SF Mono", Menlo, Consolas, monospace;
+    font-weight: 700; text-align: center !important;
+  }
+  .p0 { color: #ff7a7a; }
+  .p1 { color: #c9a962; }
+  .p2 { color: #9dff4a; }
+  .code {
+    font-family: "SF Mono", Menlo, Consolas, monospace;
+    font-size: 7.7pt; color: #9fd0ff;
+    background: rgba(0,0,0,0.28); padding: 1px 4px;
+  }
+  .callout {
+    border: 1px solid rgba(110,200,255,0.35);
+    background: rgba(110,200,255,0.05);
+    padding: 10px 12px; margin: 8px 0 12px;
+    font-size: 8.5pt; color: #d7e8f5;
+  }
+  .exec {
+    border: 1px solid rgba(201,169,98,0.3);
+    background: linear-gradient(135deg, rgba(28,24,14,0.75), rgba(10,14,18,0.92));
+    padding: 12px 14px; margin-bottom: 12px;
+  }
+  .phase {
+    border: 1px solid rgba(138,154,148,0.22);
+    background: rgba(255,255,255,0.02);
+    padding: 10px 12px; margin-bottom: 8px;
+    page-break-inside: avoid;
+  }
+  .phase .ph {
+    font-size: 7.5pt; letter-spacing: 0.14em; text-transform: uppercase;
+    color: #6ec8ff; margin-bottom: 3px;
+  }
+  .total-bar {
+    display: flex; justify-content: space-between; align-items: center;
+    background: linear-gradient(90deg, #102030, #0e151c);
+    border: 1px solid rgba(110,200,255,0.35);
+    padding: 10px 14px; margin: 8px 0 12px;
+  }
+  .total-bar .big { font-size: 13.5pt; font-weight: 800; color: #6ec8ff; }
+  .sig-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 16px;
+  }
+  .sig {
+    border-top: 1px solid rgba(110,200,255,0.3);
+    padding-top: 8px; min-height: 52px;
+  }
+  .sig .lab {
+    font-size: 7.5pt; color: #8a9a94;
+    letter-spacing: 0.08em; text-transform: uppercase;
+  }
+  .foot {
+    margin-top: 14px; padding-top: 8px;
+    border-top: 1px solid rgba(110,200,255,0.22);
+    font-size: 7.4pt; color: #6b7c74; text-align: center; letter-spacing: 0.03em;
+  }
+  .page-break { page-break-before: always; }
+  .tiny { font-size: 7.7pt; color: #8a9a94; }
+  .badge {
+    display: inline-block; padding: 1px 6px; border: 1px solid rgba(201,169,98,0.4);
+    color: #c9a962; font-size: 7.2pt; letter-spacing: 0.06em; margin-left: 4px;
+  }
+</style>
+</head>
+<body>
+<div class="sheet">
+
+<div class="doc-top">
+  <div>
+    <p class="brand-mark mono">UBETTER ENERGY · MARKET READINESS ROADMAP</p>
+    <h1>نقشه راه تکمیل بازارپسند<br/>Go-to-Market Completion Plan</h1>
+    <p class="tagline">
+      سند برنامه‌ریزی برای رساندن پلتفرم از وضعیت فعلی (Live Foundation) به وضعیت
+      <strong class="gold">Fully Market-Ready</strong> —
+      Commerce Hardening · Torob Acquisition · Trust Layer · Admin Ops · Immersive Redesign
+    </p>
+  </div>
+  <div class="meta-box mono">
+    <div class="meta-row"><span class="dim">DOC ID</span><span>UBE-G2M-2026-0719</span></div>
+    <div class="meta-row"><span class="dim">VERSION</span><span>1.0 · ROADMAP</span></div>
+    <div class="meta-row"><span class="dim">CLASSIFICATION</span><span>CLIENT CONFIDENTIAL</span></div>
+    <div class="meta-row"><span class="dim">ISSUED</span><span>2026-07-19</span></div>
+    <div class="meta-row"><span class="dim">BASELINE</span><span>UBE-DEL-2026-0719</span></div>
+    <div class="meta-row"><span class="dim">TARGET STATE</span><span class="cyan">MARKET READY</span></div>
+    <div class="meta-row"><span class="dim">EST. EFFORT</span><span class="lime">≈ 210.0 h</span></div>
+    <div class="meta-row"><span class="dim">EST. CALENDAR</span><span>≈ 5–7 weeks</span></div>
+  </div>
+</div>
+
+<div class="hero-metrics">
+  <div class="metric"><span class="v mono">05</span><span class="l">Priority Tracks</span></div>
+  <div class="metric"><span class="v mono">10</span><span class="l">Work Packages</span></div>
+  <div class="metric"><span class="v mono">210</span><span class="l">Est. Hours</span></div>
+  <div class="metric"><span class="v mono">P0→P2</span><span class="l">Priority Ladder</span></div>
+</div>
+
+<div class="exec">
+  <h3 style="margin-top:0">۰. وضعیت فعلی در برابر هدف بازار</h3>
+  <p style="margin-bottom:4px">
+    پلتفرم هم‌اکنون به‌صورت Live روی <span class="code">ubetterenergy.ir</span> مستقر است و لایه ویترین + اسکلت commerce + WebGL + i18n تحویل شده.
+    برای «کاملاً بازارپسند و آماده فروش واقعی» هنوز باید کانال اکتساب ایرانی (ترب)، لایه اعتماد اجتماعی (نظرات)، کنترل عملیاتی (پنل ادمین سفارشی)،
+    تثبیت کامل Backend/DB، و ارتقای تجربه immersive تکمیل شود.
+  </p>
+  <p style="margin-bottom:0" class="tiny">
+    این سند مکمل پرونده تحویل <span class="mono">UBE-DEL-2026-0719</span> است و فقط کار باقی‌مانده / پیشنهادی برای Go-to-Market را پوشش می‌دهد.
+  </p>
+</div>
+
+<h2>۱. PRIORITY TRACKS — مسیرهای اولویت‌دار درخواستی کارفرما</h2>
+
+<div class="phase">
+  <div class="ph mono">TRACK A · P0 · TOROB MARKETPLACE INTEGRATION</div>
+  <h3 style="margin-top:2px">اتصال ویجت و API ترب به سایت <span class="badge">NEW CHANNEL</span></h3>
+  <p>
+    ترب موتور جستجوی خرید ایران است و برای فروشگاه‌های غیروردپرسی (مثل Next.js/Medusa) اتصال رسمی از طریق
+    <strong>Product Feed / REST Extractor API</strong> و ثبت فروشگاه در پنل فروشندگان انجام می‌شود —
+    نه افزونه ووکامرس.
+  </p>
+  <ul>
+    <li>ثبت / تکمیل فروشگاه در پنل فروشندگان ترب (پیش‌نیاز: اینماد فعال)</li>
+    <li>پیاده‌سازی <span class="code">GET /api/torob/products</span> (یا feed JSON/XML سازگار) از روی Medusa catalog</li>
+    <li>فیلدهای اجباری: id، title، price، old_price، availability، image، product_url، specs، guarantee</li>
+    <li>همگام‌سازی قیمت/موجودی با DB واقعی (نه فقط catalog استاتیک)</li>
+    <li>ویجت/بنر اعتماد ترب روی PDP و صفحه محصولات + deep-link به لیستینگ ترب</li>
+    <li>مانیتورینگ crawl health و لاگ پاسخ feed برای پشتیبانی ترب</li>
+  </ul>
+  <table>
+    <tr><th>Deliverable</th><th>Outcome</th><th>Hours</th></tr>
+    <tr><td>Torob Product Feed API</td><td>ایندکس خودکار ۲۳+ SKU در ترب</td><td class="hrs">10.0</td></tr>
+    <tr><td>Sync + Stock/Price Mapping</td><td>قیمت و موجودی زنده از Medusa</td><td class="hrs">5.0</td></tr>
+    <tr><td>Storefront Widget / Trust Badge</td><td>اکتساب و اعتبار بازار ایران</td><td class="hrs">3.0</td></tr>
+    <tr><td colspan="2"><strong>Subtotal Track A</strong></td><td class="hrs">18.0</td></tr>
+  </table>
+</div>
+
+<div class="phase">
+  <div class="ph mono">TRACK B · P1 · WEBGL GLOBE REDESIGN</div>
+  <h3 style="margin-top:2px">طراحی جدید کره زمین تعاملی <span class="badge">IMMERSIVE UPGRADE</span></h3>
+  <ul>
+    <li>بازطراحی بصری GlobeScene: متریال، lighting، atmosphere، starfield، color language برند</li>
+    <li>حرکت دوربین سینمایی‌تر (controlled orbits، chapter transitions، reduced-motion safe)</li>
+    <li>لایه داده حضور: نقاط پروژه / دفاتر / مسیرهای لجستیک به‌جای فقط IR↔CN</li>
+    <li>بهبود performance: adaptive DPR، lazy WebGL mount، fallback تصویری موبایل ضعیف</li>
+    <li>هم‌تراز کردن UI کارت‌های presence با زبان طراحی جدید</li>
+  </ul>
+  <table>
+    <tr><th>Deliverable</th><th>Outcome</th><th>Hours</th></tr>
+    <tr><td>Art Direction + Shader/Material Pass</td><td>جلوه لوکس‌تر و متمایز برند</td><td class="hrs">10.0</td></tr>
+    <tr><td>Camera / Journey Choreography</td><td>روایت قوی‌تر در صفحه اصلی</td><td class="hrs">7.0</td></tr>
+    <tr><td>Perf + Mobile Fallback</td><td>تجربه پایدار روی دستگاه‌های ضعیف</td><td class="hrs">5.0</td></tr>
+    <tr><td colspan="2"><strong>Subtotal Track B</strong></td><td class="hrs">22.0</td></tr>
+  </table>
+</div>
+
+<div class="phase">
+  <div class="ph mono">TRACK C · P0 · REVIEWS &amp; COMMENTS SYSTEM</div>
+  <h3 style="margin-top:2px">سیستم نظر و امتیازدهی کاربران <span class="badge">TRUST LAYER</span></h3>
+  <ul>
+    <li>ماژول Review در Backend: مدل داده (product_id, rating 1–5, body, author, status, locale)</li>
+    <li>API عمومی خواندن نظرات تأییدشده + API ارسال نظر (rate-limit + anti-spam)</li>
+    <li>Moderation در پنل ادمین: approve / reject / highlight</li>
+    <li>UI روی PDP: میانگین ستاره، توزیع امتیاز، فرم نوشتن نظر، صفحه‌بندی</li>
+    <li>اختیاری: فقط خریداران تأییدشده بتوانند نظر بگذارند (verified purchase)</li>
+    <li>i18n کامل برای FA/EN/ZH/DE</li>
+  </ul>
+  <table>
+    <tr><th>Deliverable</th><th>Outcome</th><th>Hours</th></tr>
+    <tr><td>DB Schema + Medusa Module/API</td><td>منبع حقیقت نظرات در Backend</td><td class="hrs">12.0</td></tr>
+    <tr><td>Storefront Review UX</td><td>اعتماد خریدار روی PDP</td><td class="hrs">10.0</td></tr>
+    <tr><td>Moderation + Anti-abuse</td><td>کیفیت محتوا و امنیت</td><td class="hrs">6.0</td></tr>
+    <tr><td colspan="2"><strong>Subtotal Track C</strong></td><td class="hrs">28.0</td></tr>
+  </table>
+</div>
+
+<div class="page-break"></div>
+
+<div class="phase">
+  <div class="ph mono">TRACK D · P0 · CUSTOM ADMIN PANEL</div>
+  <h3 style="margin-top:2px">پنل ادمین جدید / توسعه عملیاتی <span class="badge">OPS CONTROL</span></h3>
+  <p>
+    Medusa Admin فعلی برای commerce پایه کافی است؛ برای عملیات برند ایرانی یک
+    <strong>Admin Extension / Custom Ops Console</strong> لازم است تا تیم غیر فنی بتواند بدون developer کار کند.
+  </p>
+  <ul>
+    <li>داشبورد KPI: سفارش‌ها، استعلام‌ها، موجودی، نظرات در انتظار تأیید</li>
+    <li>مدیریت محصولات برندمحور (عکس، مشخصات فارسی، purchase_mode، قیمت تومان)</li>
+    <li>مدیریت Enquiryها و export CSV</li>
+    <li>مدیریت Reviews (moderation queue)</li>
+    <li>کنترل Torob feed status / last sync</li>
+    <li>نقش‌ها: Super Admin / Content / Support</li>
+    <li>مسیر پیشنهادی: Medusa Admin Extensions + ویجت‌های سفارشی (سریع‌تر) یا پنل Next.js جدا با Auth سخت</li>
+  </ul>
+  <table>
+    <tr><th>Deliverable</th><th>Outcome</th><th>Hours</th></tr>
+    <tr><td>Ops Dashboard + Role Model</td><td>کنترل روزانه کسب‌وکار</td><td class="hrs">12.0</td></tr>
+    <tr><td>Product / Enquiry / Review Modules</td><td>عملیات بدون وابستگی به دولوپر</td><td class="hrs">16.0</td></tr>
+    <tr><td>Torob + Commerce Widgets</td><td>شفافیت کانال فروش</td><td class="hrs">8.0</td></tr>
+    <tr><td colspan="2"><strong>Subtotal Track D</strong></td><td class="hrs">36.0</td></tr>
+  </table>
+</div>
+
+<div class="phase">
+  <div class="ph mono">TRACK E · P0 · BACKEND &amp; DATABASE FULL PRODUCTION</div>
+  <h3 style="margin-top:2px">تثبیت کامل Backend و دیتابیس <span class="badge">PRODUCTION HARDENING</span></h3>
+  <ul>
+    <li>تکمیل envهای پروداکشن: <span class="code">NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY</span> روی لیارا</li>
+    <li>قیمت‌های واقعی در <span class="code">product-prices.json</span> + sync به DB</li>
+    <li>Migrations پایدار، backup خودکار Postgres، Redis persistence health-check</li>
+    <li>تست end-to-end: add-to-cart → checkout → Zarinpal verify → order create</li>
+    <li>Webhook/verify hardening، idempotency پرداخت، لاگ audit</li>
+    <li>Seed قابل تکرار + inventory واقعی + shipping/tax نهایی ایران</li>
+    <li>Monitoring: uptime API، error tracking، disk uploads برای enquiry/review</li>
+    <li>CORS/JWT/cookie secrets rotation و مستند runbook</li>
+  </ul>
+  <table>
+    <tr><th>Deliverable</th><th>Outcome</th><th>Hours</th></tr>
+    <tr><td>Commerce Env + Live Pricing Sync</td><td>سبد و پرداخت واقعاً عملیاتی</td><td class="hrs">10.0</td></tr>
+    <tr><td>DB Reliability (backup/migrate/seed)</td><td>پایداری داده در Production</td><td class="hrs">12.0</td></tr>
+    <tr><td>Payment E2E + Audit Hardening</td><td>فروش بدون defect مالی</td><td class="hrs">12.0</td></tr>
+    <tr><td>Observability + Runbook</td><td>پشتیبانی قابل اتکا</td><td class="hrs">6.0</td></tr>
+    <tr><td colspan="2"><strong>Subtotal Track E</strong></td><td class="hrs">40.0</td></tr>
+  </table>
+</div>
+
+<h2>۲. ADDITIONAL MARKET-READY PACKAGES — بسته‌های تکمیلی بازارپسندی</h2>
+<table>
+  <thead>
+    <tr>
+      <th style="width:6%">#</th>
+      <th style="width:24%">Package</th>
+      <th>Scope</th>
+      <th style="width:9%">Prio</th>
+      <th style="width:10%">Hours</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td class="mono dim">06</td>
+      <td><strong>Commerce UX Polish</strong></td>
+      <td>بهبود cart empty-states، پیام خطای پرداخت، موجودی لحظه‌ای، اسکلتون لودینگ، toastهای فارسی حرفه‌ای.</td>
+      <td class="prio p1">P1</td>
+      <td class="hrs">16.0</td>
+    </tr>
+    <tr>
+      <td class="mono dim">07</td>
+      <td><strong>Content &amp; Catalog Readiness</strong></td>
+      <td>بازنویسی مشخصات فروش، تصاویر جایگزین، FAQ محصول، فشرده‌سازی/CDN برای PDF کاتالوگ.</td>
+      <td class="prio p1">P1</td>
+      <td class="hrs">12.0</td>
+    </tr>
+    <tr>
+      <td class="mono dim">08</td>
+      <td><strong>SEO &amp; Conversion Layer</strong></td>
+      <td>Schema.org Product/Review، sitemap چندزبانه، OpenGraph، landingهای دسته، CTAهای lead/quote.</td>
+      <td class="prio p1">P1</td>
+      <td class="hrs">14.0</td>
+    </tr>
+    <tr>
+      <td class="mono dim">09</td>
+      <td><strong>Ops &amp; Scaling Prep</strong></td>
+      <td>ارتقای پلن لیارا در صورت ترافیک، CDN تصاویر، rate-limit edge، capacity notes.</td>
+      <td class="prio p2">P2</td>
+      <td class="hrs">10.0</td>
+    </tr>
+    <tr>
+      <td class="mono dim">10</td>
+      <td><strong>QA / UAT / Launch Gate</strong></td>
+      <td>چک‌لیست چندزبانه، موبایل، پرداخت sandbox→live، UAT با کارفرما، bugfix launch.</td>
+      <td class="prio p0">P0</td>
+      <td class="hrs">14.0</td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="total-bar">
+  <div>
+    <span class="dim mono" style="font-size:8pt;letter-spacing:.12em;text-transform:uppercase;">Total Estimated Completion Effort</span><br/>
+    <span class="tiny">Tracks A–E + Packages 06–10 · planning estimate for market-ready state</span>
+  </div>
+  <div class="big mono">≈ 210.0 HOURS</div>
+</div>
+
+<h2>۳. RECOMMENDED EXECUTION SEQUENCE</h2>
+<table>
+  <tr><th>Phase</th><th>Focus</th><th>Why first</th><th>Est.</th></tr>
+  <tr>
+    <td class="mono">Week 1–2</td>
+    <td><strong>E + partial D</strong> — Backend/DB full + Admin foundation</td>
+    <td>بدون commerce پایدار، کانال فروش و نظرات بی‌معناست</td>
+    <td class="hrs">56.0</td>
+  </tr>
+  <tr>
+    <td class="mono">Week 2–3</td>
+    <td><strong>A + C</strong> — Torob feed/widget + Reviews system</td>
+    <td>اکتساب بازار ایران + اعتماد اجتماعی روی PDP</td>
+    <td class="hrs">46.0</td>
+  </tr>
+  <tr>
+    <td class="mono">Week 3–4</td>
+    <td><strong>D complete + 06/07</strong> — Admin ops + commerce/content polish</td>
+    <td>تیم داخلی بتواند بدون دولوپر اداره کند</td>
+    <td class="hrs">48.0</td>
+  </tr>
+  <tr>
+    <td class="mono">Week 4–5</td>
+    <td><strong>B + 08/09/10</strong> — Globe redesign + SEO + QA launch</td>
+    <td>تمایز برند و دروازه نهایی انتشار بازارپسند</td>
+    <td class="hrs">60.0</td>
+  </tr>
+</table>
+
+<div class="callout">
+  <strong class="gold">Definition of Done — Market Ready.</strong>
+  سیستم وقتی Fully Market-Ready محسوب می‌شود که:
+  (۱) پرداخت و سفارش end-to-end روی Production پایدار باشد،
+  (۲) محصولات در ترب ایندکس و ویجت نمایش داده شود،
+  (۳) نظرات قابل ثبت/تأیید باشند،
+  (۴) پنل ادمین عملیات روزانه را پوشش دهد،
+  (۵) UAT کارفرما بدون blocker بحرانی پاس شود.
+</div>
+
+<h2>۴. DEPENDENCIES &amp; CLIENT INPUTS</h2>
+<table>
+  <tr><th>Needed from Owner</th><th>Blocks</th></tr>
+  <tr><td>قیمت‌های نهایی تومان + موجودی واقعی</td><td>Backend full / Torob feed accuracy</td></tr>
+  <tr><td>دسترسی پنل فروشندگان ترب + تأیید پشتیبانی ترب</td><td>Track A go-live</td></tr>
+  <tr><td>کلیدهای Zarinpal live + تأیید publishable Medusa</td><td>Checkout production</td></tr>
+  <tr><td>قوانین گارانتی/ارسال/بازگشت برای FAQ و PDP</td><td>Content readiness + trust</td></tr>
+  <tr><td>لیست کاربران ادمین و نقش‌ها</td><td>Custom admin RBAC</td></tr>
+  <tr><td>ارجاع بصری برای Globe جدید (مرجع لوکس مورد نظر)</td><td>Track B art direction</td></tr>
+</table>
+
+<h2>۵. EFFORT SUMMARY</h2>
+<table>
+  <tr><th>Cluster</th><th>Hours</th><th>Share</th></tr>
+  <tr><td>A · Torob Integration</td><td class="hrs">18.0</td><td class="hrs">8.6%</td></tr>
+  <tr><td>B · Globe Redesign</td><td class="hrs">22.0</td><td class="hrs">10.5%</td></tr>
+  <tr><td>C · Reviews &amp; Comments</td><td class="hrs">28.0</td><td class="hrs">13.3%</td></tr>
+  <tr><td>D · Custom Admin Panel</td><td class="hrs">36.0</td><td class="hrs">17.1%</td></tr>
+  <tr><td>E · Backend &amp; DB Full</td><td class="hrs">40.0</td><td class="hrs">19.0%</td></tr>
+  <tr><td>Additional Market Packages (06–10)</td><td class="hrs">66.0</td><td class="hrs">31.4%</td></tr>
+  <tr><td><strong>TOTAL ROADMAP</strong></td><td class="hrs">210.0</td><td class="hrs">100%</td></tr>
+</table>
+
+<div class="sig-grid">
+  <div class="sig">
+    <div class="lab">Prepared by · Engineering Lead</div>
+    <div style="margin-top:18px;color:#dce8e1">Pouria</div>
+    <div class="tiny">UBetter Energy Digital Platform</div>
+  </div>
+  <div class="sig">
+    <div class="lab">Approved for Planning · Project Owner</div>
+    <div style="margin-top:18px;color:#6b7c74">______________________________</div>
+    <div class="tiny">Name / Date / Signature</div>
+  </div>
+</div>
+
+<div class="foot mono">
+  UBE-G2M-2026-0719 · Market Readiness Roadmap · CLIENT CONFIDENTIAL<br/>
+  Companion to UBE-DEL-2026-0719 · Est. 210.0 h to Fully Market-Ready · Issued 2026-07-19
+</div>
+
+</div>
+</body>
+</html>

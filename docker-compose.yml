@@ -54,6 +54,7 @@ services:
       REVALIDATE_SECRET: ${REVALIDATE_SECRET}
     volumes:
       - medusa-uploads:/app/uploads
+      - medusa-private:/app/private
       - medusa-static:/app/static
     networks:
       - medusa
@@ -85,6 +86,7 @@ services:
       REVALIDATE_SECRET: ${REVALIDATE_SECRET}
     volumes:
       - medusa-uploads:/app/uploads
+      - medusa-private:/app/private
       - medusa-static:/app/static
     networks:
       - medusa
@@ -107,6 +109,7 @@ volumes:
   postgres-data:
   redis-data:
   medusa-uploads:
+  medusa-private:
   medusa-static:
 
 networks:

@@ -3,17 +3,19 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import SharedNavbar from "@/components/shared-navbar";
 import SharedFooter from "@/components/shared-footer";
 import CartDrawer from "@/components/cart-drawer";
+import TorobBadge from "@/components/torob-badge";
 import { getProductEntryByNum, tx } from "@/data/product-categories";
 import type { Locale } from "@/i18n/config";
 import { localePath } from "@/i18n/config";
 import { PRODUCT_IMAGES, DETAIL_IMAGES } from "@/assets/productImages";
 import { useTheme, DARK_C, LIGHT_C, type ColorPalette } from "@/contexts/theme-context";
 import { useCart } from "@/contexts/cart-context";
-import { fetchMedusaProductByNum, formatPrice, type MergedProduct } from "@/lib/products";
+import { fetchMedusaProductByNum, formatPrice, isCallForOrder, type MergedProduct } from "@/lib/products";
 import { localeDir, ui3 } from "@/i18n/locale-ui";
 
 const YK = "'YekanBakh', 'IRANSansX', system-ui, sans-serif";
@@ -431,8 +433,10 @@ export default function ProductDetailPageClient({ locale, productNum }: { locale
   const C = isDark ? DARK_C : LIGHT_C;
   const dir = localeDir(locale);
   const { addItem, openCart } = useCart();
+  const router = useRouter();
   const [specOpen, setSpecOpen] = useState(false);
   const [commerce, setCommerce] = useState<MergedProduct | null>(null);
+  const [commerceFailed, setCommerceFailed] = useState(false);
   const closeSpec = useCallback(() => setSpecOpen(false), []);
 
   useEffect(() => {
@@ -441,30 +445,81 @@ export default function ProductDetailPageClient({ locale, productNum }: { locale
         setCommerce({
           ...p,
           priceLabel:
-            p.priceIrr !== undefined ? formatPrice(p.priceIrr, locale) : undefined,
+            p.priceIrr !== undefined && p.priceIrr > 0
+              ? formatPrice(p.priceIrr, locale)
+              : undefined,
         });
       })
-      .catch(() => setCommerce(null));
+      .catch(() => {
+        setCommerce(null);
+        setCommerceFailed(true);
+      });
   }, [productNum, locale]);
 
   const gallery = useMemo(() => {
-    const items: { key: string; src: string; label: string }[] = [];
-    const main = PRODUCT_IMAGES[productNum];
-    const detail = DETAIL_IMAGES[productNum];
-    if (main) items.push({ key: "hero", src: main, label: ui3(locale, "نمای محصول", "Product view", "产品图") });
-    if (detail) items.push({ key: "spec", src: detail, label: ui3(locale, "برگه مشخصات", "Specification sheet", "规格图") });
+    const items: { key: string; src: string; label: string; remote?: boolean }[] = [];
+    const remote = commerce?.imageUrls?.filter(Boolean) ?? [];
+    if (commerce?.imageUrl && !remote.includes(commerce.imageUrl)) {
+      remote.unshift(commerce.imageUrl);
+    }
+    const uniqueRemote = [...new Set(remote)];
+    uniqueRemote.forEach((src, i) => {
+      items.push({
+        key: `remote-${i}`,
+        src,
+        label: ui3(locale, "نمای محصول", "Product view", "产品图"),
+        remote: !src.startsWith("/"),
+      });
+    });
+    if (items.length === 0) {
+      const main = PRODUCT_IMAGES[productNum];
+      const detail = DETAIL_IMAGES[productNum];
+      if (main) items.push({ key: "hero", src: main, label: ui3(locale, "نمای محصول", "Product view", "产品图") });
+      if (detail) items.push({ key: "spec", src: detail, label: ui3(locale, "برگه مشخصات", "Specification sheet", "规格图") });
+    }
     return items;
-  }, [locale, productNum]);
+  }, [locale, productNum, commerce?.imageUrl, commerce?.imageUrls]);
 
   const [activeGallery, setActiveGallery] = useState(0);
   useEffect(() => {
     setActiveGallery(0);
   }, [productNum]);
 
-  if (!entry) return null;
-  const { category, product } = entry;
+  // Admin-created products have no static catalog entry — render from Medusa.
+  const category = entry?.category ?? {
+    id: "new-products",
+    pill: { fa: "جدید", en: "New" },
+    title: commerce?.category ?? { fa: "سایر محصولات", en: "Other Products" },
+    description: { fa: "", en: "" },
+    featuredCount: 0,
+    products: [],
+  };
+  const product = commerce
+    ? {
+        name: commerce.name,
+        category: commerce.category,
+        description: commerce.description,
+        features: commerce.features,
+        applications: commerce.applications,
+      }
+    : entry?.product ?? null;
+
+  if (!product) {
+    return (
+      <div className="min-h-screen flex items-center justify-center" style={{ background: C.pageBg, color: C.text1 }} dir={dir}>
+        <SharedNavbar locale={locale} activePage="products" />
+        <p style={{ fontFamily: YK, color: commerceFailed ? C.text2 : C.text3 }}>
+          {commerceFailed
+            ? ui3(locale, "محصول یافت نشد", "Product not found", "未找到产品")
+            : ui3(locale, "در حال بارگذاری...", "Loading...", "加载中...")}
+        </p>
+      </div>
+    );
+  }
+
+  const callForOrder = !commerce || isCallForOrder(commerce);
   const activeImg = gallery[activeGallery] ?? null;
-  const isLandscape = productNum >= 22;
+  const isLandscape = productNum === 22 || productNum === 23;
 
   return (
     <div className="overflow-x-hidden min-h-screen" style={{ background: C.pageBg, color: C.text1, transition: "background 0.35s ease, color 0.35s ease" }} dir={dir}>
@@ -536,7 +591,12 @@ export default function ProductDetailPageClient({ locale, productNum }: { locale
               >
                 {activeImg ? (
                   <div className="relative w-full h-full min-h-[240px]">
-                    <Image src={activeImg.src} alt={tx(product.name, locale)} fill className="object-contain" sizes="(max-width:1024px) 100vw, 50vw" priority />
+                    {activeImg.remote || activeImg.src.startsWith("http") ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img src={activeImg.src} alt={tx(product.name, locale)} className="absolute inset-0 h-full w-full object-contain" />
+                    ) : (
+                      <Image src={activeImg.src} alt={tx(product.name, locale)} fill className="object-contain" sizes="(max-width:1024px) 100vw, 50vw" priority />
+                    )}
                   </div>
                 ) : (
                   <div className="flex flex-col items-center gap-3 py-16 opacity-30">
@@ -563,7 +623,12 @@ export default function ProductDetailPageClient({ locale, productNum }: { locale
                       }}
                       aria-label={g.label}
                     >
-                      <Image src={g.src} alt="" fill className="object-cover" sizes="80px" />
+                      {g.remote || g.src.startsWith("http") ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img src={g.src} alt="" className="absolute inset-0 h-full w-full object-cover" />
+                      ) : (
+                        <Image src={g.src} alt="" fill className="object-cover" sizes="80px" />
+                      )}
                     </button>
                   ))}
                 </div>
@@ -601,7 +666,7 @@ export default function ProductDetailPageClient({ locale, productNum }: { locale
                   <FantasyGlow size={22} accent={C.accent}>
                     <IconRuneStar stroke={C.accent} />
                   </FantasyGlow>
-                  {productNum <= 21 ? productNum : productNum === 22 ? "EMS" : "HV"}
+                  {productNum <= 21 ? productNum : productNum === 22 ? "EMS" : productNum === 23 ? "HV" : productNum}
                 </motion.span>
               </motion.div>
 
@@ -678,36 +743,81 @@ export default function ProductDetailPageClient({ locale, productNum }: { locale
                   {ui3(locale, "مشخصات فنی", "Technical specs", "技术规格")}
                   <SparkleBurst accent={C.accent} className="inset-0 opacity-60" />
                 </motion.button>
-                <AddToCartButton
-                  onAdd={() => {
-                    addItem({
-                      productNum,
-                      name: product.name,
-                      category: product.category,
-                      variantId: commerce?.variantId,
-                      unitPriceIrr: commerce?.priceIrr,
-                    });
-                    openCart();
-                  }}
-                  locale={locale}
-                  C={C}
-                  isDark={isDark}
-                />
-                {commerce?.priceLabel && (
-                  <Link
-                    href={localePath(locale, "/checkout")}
-                    className="w-full sm:w-auto min-w-[160px] py-3 rounded-xl text-[13px] font-semibold transition-all duration-200 inline-flex items-center justify-center gap-2"
+                {callForOrder ? (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      addItem({
+                        productNum,
+                        name: product.name,
+                        category: product.category,
+                        variantId: commerce?.variantId,
+                        unitPriceIrr: commerce?.priceIrr,
+                      });
+                      router.push(localePath(locale, "/checkout"));
+                    }}
+                    className="w-full sm:w-auto min-w-[200px] py-3 rounded-xl text-[13px] font-bold transition-all duration-200 inline-flex items-center justify-center gap-2"
                     style={{ background: C.accent, color: isDark ? "#000" : "#fff", fontFamily: YK }}
                   >
-                    {ui3(locale, "خرید آنلاین", "Buy now", "立即购买")}
-                  </Link>
+                    <svg width="13" height="13" viewBox="0 0 12 12" fill="none">
+                      <path d="M2.2 1.6h2l1 2.4-1.2 1a7.4 7.4 0 003 3l1-1.2 2.4 1v2a1 1 0 01-1.1 1A9.4 9.4 0 011.2 2.7a1 1 0 011-1.1z" stroke="currentColor" strokeWidth="1.1" strokeLinejoin="round" />
+                    </svg>
+                    {ui3(locale, "تماس برای ثبت سفارش", "Call to order", "致电订购")}
+                  </button>
+                ) : (
+                  <>
+                    <AddToCartButton
+                      onAdd={() => {
+                        addItem({
+                          productNum,
+                          name: product.name,
+                          category: product.category,
+                          variantId: commerce?.variantId,
+                          unitPriceIrr: commerce?.priceIrr,
+                        });
+                        openCart();
+                      }}
+                      locale={locale}
+                      C={C}
+                      isDark={isDark}
+                    />
+                    {commerce?.priceLabel && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          addItem({
+                            productNum,
+                            name: product.name,
+                            category: product.category,
+                            variantId: commerce?.variantId,
+                            unitPriceIrr: commerce?.priceIrr,
+                          });
+                          router.push(localePath(locale, "/checkout"));
+                        }}
+                        className="w-full sm:w-auto min-w-[160px] py-3 rounded-xl text-[13px] font-semibold transition-all duration-200 inline-flex items-center justify-center gap-2"
+                        style={{ background: C.accent, color: isDark ? "#000" : "#fff", fontFamily: YK }}
+                      >
+                        {ui3(locale, "خرید آنلاین", "Buy now", "立即购买")}
+                      </button>
+                    )}
+                  </>
                 )}
               </div>
-              {commerce?.priceLabel && (
+              {callForOrder ? (
+                <p className="mt-3 text-[14px] font-bold" style={{ color: C.accent, fontFamily: YK }}>
+                  {ui3(
+                    locale,
+                    "برای اطلاع از قیمت و ثبت سفارش با ما تماس بگیرید",
+                    "Contact us for pricing and to place an order",
+                    "请联系我们了解价格并下单"
+                  )}
+                </p>
+              ) : commerce?.priceLabel ? (
                 <p className="mt-3 text-lg font-bold" style={{ color: C.accent, fontFamily: YK }}>
                   {commerce.priceLabel}
                 </p>
-              )}
+              ) : null}
+              <TorobBadge productNameFa={product.name.fa} locale={locale} C={C} />
             </div>
           </div>
         </div>

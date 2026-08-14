@@ -1,0 +1,22 @@
+# Debian base on purpose: on Alpine/musl, `medusa db:migrate` deadlocks in the
+# modules-sdk phase (endless Postgres connect/teardown loop, no error surfaced).
+FROM node:20-bookworm-slim AS builder
+WORKDIR /app
+RUN apt-get update && apt-get install -y --no-install-recommends \
+      python3 make g++ ca-certificates && rm -rf /var/lib/apt/lists/*
+COPY package.json package-lock.json ./
+RUN npm ci --no-audit --no-fund
+COPY . .
+ENV NODE_OPTIONS=--max-old-space-size=1536
+RUN npx medusa build
+
+FROM node:20-bookworm-slim AS runner
+WORKDIR /app
+ENV NODE_ENV=production
+RUN apt-get update && apt-get install -y --no-install-recommends \
+      curl ca-certificates && rm -rf /var/lib/apt/lists/*
+COPY --from=builder /app/.medusa/server ./
+RUN npm ci --omit=dev --no-audit --no-fund && npm cache clean --force
+RUN mkdir -p /app/uploads /app/static
+EXPOSE 9000
+CMD ["npx", "medusa", "start"]

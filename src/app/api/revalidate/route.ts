@@ -1,6 +1,7 @@
 import { revalidatePath } from "next/cache"
 import { NextRequest, NextResponse } from "next/server"
 import { defaultLocale } from "@/i18n/config"
+import { clearProductCache } from "@/lib/products"
 
 export async function POST(req: NextRequest) {
   const secret = req.nextUrl.searchParams.get("secret")
@@ -12,6 +13,8 @@ export async function POST(req: NextRequest) {
   if (!tags) {
     return NextResponse.json({ message: "No tags provided" }, { status: 400 })
   }
+
+  clearProductCache()
 
   for (const tag of tags.split(",")) {
     const trimmed = tag.trim()

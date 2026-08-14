@@ -3,7 +3,8 @@ export const GLOBE_RADIUS = 100;
 
 export const GEOJSON_URL = "/geo/ne_110m_admin_0_countries.geojson";
 
-/** Centroids — globe framing (`GlobeScene`) and IR↔CN arc endpoints */
+/** Centroids — globe framing (`GlobeScene`) and connection-arc endpoints */
+export const GERMANY_CENTROID = { lat: 51.16, lng: 10.45 } as const;
 export const IRAN_CENTROID = { lat: 32.43, lng: 53.68 } as const;
 export const CHINA_CENTROID = { lat: 35.86, lng: 104.2 } as const;
 

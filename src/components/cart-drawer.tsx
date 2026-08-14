@@ -5,6 +5,7 @@ import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 import { useCart } from "@/contexts/cart-context";
 import { formatPrice } from "@/lib/products";
+import { tx } from "@/data/product-categories";
 import { useTheme, DARK_C, LIGHT_C } from "@/contexts/theme-context";
 import { PRODUCT_IMAGES } from "@/assets/productImages";
 import type { Locale } from "@/i18n/config";
@@ -19,12 +20,6 @@ export default function CartDrawer({ locale }: { locale: Locale }) {
   const C = isDark ? DARK_C : LIGHT_C;
   const isRTL = locale === "fa";
   const dir = localeDir(locale);
-
-  const tx = (s: { fa: string; en: string; zh?: string }) => {
-    if (locale === "fa") return s.fa;
-    if (locale === "zh") return s.zh ?? s.en;
-    return s.en;
-  };
 
   return (
     <AnimatePresence>
@@ -119,7 +114,7 @@ export default function CartDrawer({ locale }: { locale: Locale }) {
                           style={{ width: 64, height: 64, background: "#fff" }}>
                           {img ? (
                             <div className="relative w-full h-full">
-                              <Image src={img} alt={tx(item.name)} fill sizes="64px" className="object-contain p-1.5" />
+                              <Image src={img} alt={tx(item.name, locale)} fill sizes="64px" className="object-contain p-1.5" />
                             </div>
                           ) : (
                             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" style={{ color: C.text3, opacity: 0.3 }}>
@@ -131,10 +126,10 @@ export default function CartDrawer({ locale }: { locale: Locale }) {
                         {/* Info */}
                         <div className="flex-1 min-w-0">
                           <p className="font-semibold leading-snug line-clamp-2" style={{ fontFamily: YK, fontSize: "12px", color: C.text1 }}>
-                            {tx(item.name)}
+                            {tx(item.name, locale)}
                           </p>
                           <p style={{ fontFamily: YK, fontSize: "10px", color: C.text3, marginTop: 2 }}>
-                            {tx(item.category)}
+                            {tx(item.category, locale)}
                           </p>
 
                           {/* Qty controls */}
@@ -210,14 +205,6 @@ export default function CartDrawer({ locale }: { locale: Locale }) {
                   onMouseEnter={(e) => { (e.currentTarget as HTMLAnchorElement).style.opacity = "0.88"; }}
                   onMouseLeave={(e) => { (e.currentTarget as HTMLAnchorElement).style.opacity = "1"; }}>
                   {ui3(locale, "تسویه حساب", "Checkout", "结账")}
-                </Link>
-                <Link
-                  href={localePath(locale, "/enquiry")}
-                  onClick={closeCart}
-                  className="w-full py-3 rounded-2xl font-semibold text-[13px] transition-all duration-200 flex items-center justify-center gap-2 border"
-                  style={{ borderColor: isDark ? "rgba(255,255,255,0.12)" : "rgba(0,0,0,0.1)", color: C.text2, fontFamily: YK }}
-                >
-                  {ui3(locale, "درخواست قیمت", "Request quote", "询价")}
                 </Link>
               </div>
             )}

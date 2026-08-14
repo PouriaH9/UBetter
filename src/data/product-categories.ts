@@ -6,12 +6,13 @@ export interface T {
   fa: string;
   en: string;
   zh?: string;
+  de?: string;
 }
 export function tx(text: T, locale: Locale): string {
-  if (locale === "fa") return text.fa;
-  if (locale === "zh") return text.zh ?? text.en;
-  if (locale === "de") return text.en; // product copy: DE falls back to EN until translated
-  return text.en;
+  if (locale === "fa") return text.fa || text.en || text.de || text.zh || "";
+  if (locale === "zh") return text.zh || text.en || text.fa || "";
+  if (locale === "de") return text.de || text.en || text.fa || "";
+  return text.en || text.fa || text.de || text.zh || "";
 }
 
 export interface Product {

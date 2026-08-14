@@ -1,0 +1,16 @@
+.git
+.github
+node_modules
+.next
+backend
+docs
+data
+.vercel
+.cursor
+*.md
+.env*
+liara.json
+.liaraignore
+tsconfig.tsbuildinfo
+.DS_Store
+docker-compose*.yml

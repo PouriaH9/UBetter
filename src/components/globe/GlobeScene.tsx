@@ -8,7 +8,12 @@ import { Bloom, EffectComposer, Vignette } from "@react-three/postprocessing";
 import { Atmosphere } from "./Atmosphere";
 import { Globe } from "./Globe";
 import { Starfield } from "./Starfield";
-import { CHINA_CENTROID, GLOBE_PRESENCE_TRANSITION_SEC, IRAN_CENTROID } from "./constants";
+import {
+  CHINA_CENTROID,
+  GERMANY_CENTROID,
+  GLOBE_PRESENCE_TRANSITION_SEC,
+  IRAN_CENTROID,
+} from "./constants";
 import { GlobeLights } from "./GlobeLights";
 import type { CountryFeature, GlobePresencePhase } from "./globe-types";
 
@@ -36,14 +41,53 @@ function globeLatLngDir(lat: number, lng: number): THREE.Vector3 {
   ).normalize();
 }
 
+/** How far to rotate from the Iran-locked pose toward the look-at country (1 = fully centered). */
+const COUNTRY_PEEK_FACTOR = 0.88;
+
+const PHASE_LOOK_DIR: Record<GlobePresencePhase, THREE.Vector3> = {
+  germany: globeLatLngDir(GERMANY_CENTROID.lat, GERMANY_CENTROID.lng),
+  china: globeLatLngDir(CHINA_CENTROID.lat, CHINA_CENTROID.lng),
+  iran: globeLatLngDir(IRAN_CENTROID.lat, IRAN_CENTROID.lng),
+};
+
+const IRAN_LOOK_DIR = PHASE_LOOK_DIR.iran;
+
+const _slerpA = new THREE.Vector3();
+const _slerpB = new THREE.Vector3();
+const _peekAxis = new THREE.Vector3();
+const _peekQuat = new THREE.Quaternion();
+
 /** Softer than cubic — use for globe blend to match “ease” feel of the UI */
 function easeInOutQuint(t: number): number {
   return t < 0.5 ? 16 * t * t * t * t * t : 1 - (-2 * t + 2) ** 5 / 2;
 }
 
+function slerpUnitDirInto(a: THREE.Vector3, b: THREE.Vector3, t: number, out: THREE.Vector3): THREE.Vector3 {
+  _slerpA.copy(a).normalize();
+  _slerpB.copy(b).normalize();
+  const omega = _slerpA.angleTo(_slerpB);
+  if (omega < 1e-5) return out.copy(_slerpA);
+  const inv = 1 / Math.sin(omega);
+  return out
+    .set(0, 0, 0)
+    .addScaledVector(_slerpA, Math.sin((1 - t) * omega) * inv)
+    .addScaledVector(_slerpB, Math.sin(t * omega) * inv)
+    .normalize();
+}
+
+/** Extra rotation (inside the Iran-locked frame) that peeks the globe toward `targetDir`. */
+function peekQuatTowardDir(targetDir: THREE.Vector3, iranDir: THREE.Vector3): THREE.Quaternion {
+  _peekAxis.crossVectors(iranDir, targetDir);
+  if (_peekAxis.lengthSq() < 1e-10) return _peekQuat.identity();
+  _peekAxis.normalize();
+  const gap = iranDir.angleTo(targetDir);
+  return _peekQuat.setFromAxisAngle(_peekAxis, -gap * COUNTRY_PEEK_FACTOR);
+}
+
 /**
- * Rotates the globe toward China or back to Iran-forward based on the same phase as the presence card.
- * Transition length matches the card’s Framer Motion duration (`GLOBE_PRESENCE_TRANSITION_SEC`).
+ * Rotates the globe toward Germany, China, or Iran based on presence phase.
+ * Look-at interpolates along the great circle so Germany→China does not pause on Iran.
+ * Transition length matches `GLOBE_PRESENCE_TRANSITION_SEC`.
  */
 function GlobePresencePhaseMotion({
   phase,
@@ -53,7 +97,6 @@ function GlobePresencePhaseMotion({
   children: ReactNode;
 }) {
   const groupRef = useRef<THREE.Group>(null);
-  const identityQuat = useMemo(() => new THREE.Quaternion(), []);
   const [reduceMotion, setReduceMotion] = useState(false);
 
   useEffect(() => {
@@ -64,51 +107,52 @@ function GlobePresencePhaseMotion({
     return () => mq.removeEventListener("change", sync);
   }, []);
 
-  const peekQuat = useMemo(() => {
-    const iranDir = globeLatLngDir(IRAN_CENTROID.lat, IRAN_CENTROID.lng);
-    const chinaDir = globeLatLngDir(CHINA_CENTROID.lat, CHINA_CENTROID.lng);
-    const axis = new THREE.Vector3().crossVectors(iranDir, chinaDir);
-    if (axis.lengthSq() < 1e-10) return new THREE.Quaternion();
-    axis.normalize();
-    const gap = iranDir.angleTo(chinaDir);
-    const angle = -gap * 0.88;
-    return new THREE.Quaternion().setFromAxisAngle(axis, angle);
-  }, []);
-
   const phaseRef = useRef(phase);
   const transStartRef = useRef<number | null>(null);
-  const startBlendRef = useRef(0);
-  const blendRef = useRef(0);
+  const startDirRef = useRef(PHASE_LOOK_DIR[phase].clone());
+  const currentDirRef = useRef(PHASE_LOOK_DIR[phase].clone());
+  const initedRef = useRef(false);
 
   useFrame(({ clock }) => {
     const g = groupRef.current;
     if (!g) return;
+
+    const targetDir = PHASE_LOOK_DIR[phase];
+
     if (reduceMotion) {
-      g.quaternion.identity();
+      g.quaternion.copy(peekQuatTowardDir(targetDir, IRAN_LOOK_DIR));
+      currentDirRef.current.copy(targetDir);
+      phaseRef.current = phase;
+      transStartRef.current = null;
+      initedRef.current = true;
+      return;
+    }
+
+    if (!initedRef.current) {
+      initedRef.current = true;
+      phaseRef.current = phase;
+      currentDirRef.current.copy(targetDir);
+      startDirRef.current.copy(targetDir);
+      g.quaternion.copy(peekQuatTowardDir(targetDir, IRAN_LOOK_DIR));
       return;
     }
 
     if (phaseRef.current !== phase) {
       phaseRef.current = phase;
       transStartRef.current = clock.elapsedTime;
-      startBlendRef.current = blendRef.current;
+      startDirRef.current.copy(currentDirRef.current);
     }
 
     if (transStartRef.current === null) {
-      transStartRef.current = clock.elapsedTime;
-      startBlendRef.current = 0;
+      currentDirRef.current.copy(targetDir);
+      g.quaternion.copy(peekQuatTowardDir(targetDir, IRAN_LOOK_DIR));
+      return;
     }
 
-    const target = phase === "china" ? 1 : 0;
     const elapsed = clock.elapsedTime - transStartRef.current;
     const u = Math.min(1, elapsed / GLOBE_PRESENCE_TRANSITION_SEC);
-    blendRef.current = THREE.MathUtils.lerp(
-      startBlendRef.current,
-      target,
-      easeInOutQuint(u),
-    );
-
-    g.quaternion.slerpQuaternions(identityQuat, peekQuat, blendRef.current);
+    slerpUnitDirInto(startDirRef.current, targetDir, easeInOutQuint(u), currentDirRef.current);
+    g.quaternion.copy(peekQuatTowardDir(currentDirRef.current, IRAN_LOOK_DIR));
   });
 
   return <group ref={groupRef}>{children}</group>;

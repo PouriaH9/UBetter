@@ -1,8 +1,7 @@
 import { randomUUID } from "crypto"
-import { mkdirSync, writeFileSync } from "fs"
-import { join } from "path"
 import type { MedusaRequest, MedusaResponse } from "@medusajs/framework/http"
 import { ContainerRegistrationKeys } from "@medusajs/framework/utils"
+import { writeEnquiry } from "../../../utils/enquiries"
 
 type EnquiryItem = {
   productNum: number
@@ -36,15 +35,12 @@ export async function POST(req: MedusaRequest, res: MedusaResponse) {
   }
 
   const id = randomUUID()
-  const record = {
+  writeEnquiry({
     id,
     ...body,
+    status: "new",
     submitted_at: new Date().toISOString(),
-  }
-
-  const dir = join(process.cwd(), "uploads", "enquiries")
-  mkdirSync(dir, { recursive: true })
-  writeFileSync(join(dir, `${id}.json`), JSON.stringify(record, null, 2))
+  })
 
   logger.info(`New enquiry received: ${id} from ${body.fullName}`)
 

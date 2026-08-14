@@ -1,33 +1,36 @@
-"use client"
+"use client";
 
-import { motion } from "framer-motion"
-import { useState } from "react"
-import { UbetterLogo } from "@/components/brand-logo"
-import { useAdminI18n } from "@/lib/admin/admin-i18n"
-import { adminLogin } from "@/lib/admin/admin-sdk"
-import { IconBolt } from "@/lib/admin/admin-icons"
-import { AC, ADMIN_EASE, ErrorNote, Spinner } from "@/lib/admin/admin-ui"
+import { motion } from "framer-motion";
+import { useState, type FormEvent } from "react";
+
+import { UbetterLogo } from "@/components/brand-logo";
+import { IconBolt } from "@/components/admin/icons";
+import { AC, ADMIN_EASE, ErrorNote, Spinner } from "@/components/admin/ui";
+import { ThemeToggle } from "@/components/admin/theme-toggle";
+import { useAdminI18n } from "@/lib/admin-i18n";
+import { adminLogin } from "@/lib/medusa-admin";
 
 export default function AdminLoginPage() {
-  const { t, locale, setLocale } = useAdminI18n()
-  const [email, setEmail] = useState("")
-  const [password, setPassword] = useState("")
-  const [error, setError] = useState<string | null>(null)
-  const [submitting, setSubmitting] = useState(false)
+  const { t, locale, setLocale } = useAdminI18n();
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(false);
 
-  async function handleSubmit(event: React.FormEvent) {
-    event.preventDefault()
-    if (submitting) return
-
-    setError(null)
-    setSubmitting(true)
-
+  async function handleSubmit(e: FormEvent) {
+    e.preventDefault();
+    if (loading) return;
+    setError(null);
+    setLoading(true);
     try {
-      await adminLogin(email.trim(), password)
-      window.location.assign("/admin/dashboard")
-    } catch {
-      setError(t("login.error"))
-      setSubmitting(false)
+      await adminLogin(email.trim(), password);
+      window.location.assign("/admin");
+    } catch (e: unknown) {
+      const code = e instanceof Error ? e.message : "";
+      if (code === "BACKEND_UNAVAILABLE") setError(t("login.errorBackend"));
+      else if (code === "MFA_REQUIRED") setError(t("login.errorMfa"));
+      else setError(t("login.error"));
+      setLoading(false);
     }
   }
 
@@ -38,30 +41,26 @@ export default function AdminLoginPage() {
     >
       <div
         className="pointer-events-none absolute inset-0"
-        style={{
-          background:
-            "radial-gradient(ellipse 55% 45% at 50% 108%, rgba(124,255,0,0.13) 0%, transparent 65%), radial-gradient(ellipse 40% 30% at 85% -5%, rgba(124,255,0,0.05) 0%, transparent 60%)",
-        }}
+        style={{ background: AC.heroGlow }}
       />
-
-      <div
-        className="absolute end-4 top-4 z-20 flex gap-0.5 rounded-lg p-0.5"
-        style={{ background: "rgba(255,255,255,0.04)", border: `1px solid ${AC.cardBorder}` }}
-      >
-        {(["fa", "en"] as const).map((code) => (
+      <div className="absolute end-4 top-4 z-20 flex items-center gap-2">
+        <ThemeToggle />
+        <div className="flex gap-0.5 rounded-lg p-0.5" style={{ background: AC.chipBg, border: `1px solid ${AC.cardBorder}` }}>
+        {(["fa", "en"] as const).map((l) => (
           <button
-            key={code}
+            key={l}
             type="button"
-            onClick={() => setLocale(code)}
+            onClick={() => setLocale(l)}
             className="rounded-md px-2.5 py-1 text-[11px] font-semibold"
             style={{
-              color: locale === code ? "#060606" : AC.text3,
-              background: locale === code ? AC.accent : "transparent",
+              color: locale === l ? AC.accentFg : AC.text3,
+              background: locale === l ? AC.accent : "transparent",
             }}
           >
-            {t(`lang.${code}`)}
+            {t(`lang.${l}`)}
           </button>
         ))}
+        </div>
       </div>
 
       <motion.div
@@ -86,10 +85,7 @@ export default function AdminLoginPage() {
 
         <form onSubmit={handleSubmit} className="flex flex-col gap-3.5">
           <label className="flex flex-col gap-1.5">
-            <span
-              className="text-[11px] font-medium uppercase tracking-[0.14em]"
-              style={{ color: AC.text3 }}
-            >
+            <span className="text-[11px] font-medium uppercase tracking-[0.14em]" style={{ color: AC.text3 }}>
               {t("login.email")}
             </span>
             <input
@@ -97,7 +93,7 @@ export default function AdminLoginPage() {
               className="admin-input"
               placeholder="admin@ubetterenergy.com"
               value={email}
-              onChange={(event) => setEmail(event.target.value)}
+              onChange={(e) => setEmail(e.target.value)}
               autoComplete="username"
               required
               dir="ltr"
@@ -105,10 +101,7 @@ export default function AdminLoginPage() {
           </label>
 
           <label className="flex flex-col gap-1.5">
-            <span
-              className="text-[11px] font-medium uppercase tracking-[0.14em]"
-              style={{ color: AC.text3 }}
-            >
+            <span className="text-[11px] font-medium uppercase tracking-[0.14em]" style={{ color: AC.text3 }}>
               {t("login.password")}
             </span>
             <input
@@ -116,18 +109,18 @@ export default function AdminLoginPage() {
               className="admin-input"
               placeholder="••••••••"
               value={password}
-              onChange={(event) => setPassword(event.target.value)}
+              onChange={(e) => setPassword(e.target.value)}
               autoComplete="current-password"
               required
               dir="ltr"
             />
           </label>
 
-          {error ? <ErrorNote message={error} /> : null}
+          {error && <ErrorNote message={error} />}
 
-          <button type="submit" className="admin-btn-accent mt-2" disabled={submitting}>
-            {submitting ? <Spinner size={15} /> : <IconBolt size={15} />}
-            {submitting ? t("login.submitting") : t("login.submit")}
+          <button type="submit" className="admin-btn-accent mt-2" disabled={loading}>
+            {loading ? <Spinner size={15} /> : <IconBolt size={15} />}
+            {loading ? t("login.submitting") : t("login.submit")}
           </button>
         </form>
 
@@ -136,5 +129,5 @@ export default function AdminLoginPage() {
         </p>
       </motion.div>
     </div>
-  )
+  );
 }
